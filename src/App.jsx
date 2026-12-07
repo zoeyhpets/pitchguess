@@ -34,7 +34,7 @@ export default function App({players}) {
           <p>Use six clues to identify the mystery player.</p>
         </div>
         <div className="poster-art" aria-hidden="true"><div className="star-card"><span>?</span><img src={silhouette} alt=""/></div><span className="ticket">MÜNCHEN · 1900</span></div>
-        <ul className="league-strip" aria-label="Leagues">{leagueNames.map(name => <li key={name}>{name}</li>)}</ul>
+        <ul className="league-strip" aria-label="Leagues">{['Bundesliga', 'Premier League', 'La Liga', 'Serie A', 'Ligue 1'].map(name => <li key={name}>{name}</li>)}</ul>
       </section>
       <div className="mode-lineup">
         <section className="mode-entry daily-entry" aria-labelledby="daily-entry-title">
@@ -46,7 +46,7 @@ export default function App({players}) {
         <section className="mode-entry" aria-labelledby="practice-entry-title">
           <p className="mode-tag">Play anytime</p>
           <h2 id="practice-entry-title">Unlimited Practice</h2>
-          <p>Choose a league and play as many rounds as you like. Ideal for practice or a live demo.</p>
+          <p>Choose a league and play as many rounds as you like. Ideal for warming up or testing your league knowledge.</p>
           <div className="practice-league">
             <label htmlFor="league">Practice league</label>
             <select id="league" value={league} onChange={event => setLeague(event.target.value)}>
@@ -81,7 +81,7 @@ export default function App({players}) {
                   <button type="button" disabled={!availableHint} onClick={() => changeRound(current => {
                     const hint = hintFor(current, byId, metadata.ageReferenceDate);
                     return hint ? {...current, hint} : current;
-                  })}>{guessesUsed < hintThreshold ? 'Hint unlocks after three misses' :
+                  })}>{guessesUsed < hintThreshold ? `Hint unlocks after ${hintThreshold} incorrect guesses (${guessesUsed}/${hintThreshold})` :
                     availableHint ? 'Reveal hint' : 'No new hint available'}</button>}
               </div>
             </section>

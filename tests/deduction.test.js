@@ -5,6 +5,7 @@ import {comparePlayers} from '../src/utils/comparison.js';
 import {phase, submitGuess} from '../src/utils/game.js';
 import {compatibleAnswers} from '../src/utils/deduction.js';
 import roster from '../src/data/players.json' with {type: 'json'};
+import sources from '../public/portrait-sources.json' with {type: 'json'};
 import metadata from '../src/data/datasetMetadata.json' with {type: 'json'};
 
 const date = metadata.ageReferenceDate;
@@ -52,8 +53,17 @@ test('multiple actual guesses narrow curated and league-scoped pools without exc
 
 test('local photo references resolve and uncovered players remain in the roster', () => {
   const photos = roster.filter(player => player.photoUrl);
-  assert.equal(photos.length, 18);
-  assert.ok(photos.every(player => metadata.answerIds.includes(player.id)));
+  assert.equal(photos.length, 18 + Object.keys(sources).length);
+  assert.ok(photos.length < roster.length);
+  for (const [id, source] of Object.entries(sources)) {
+    const player = byId.get(id);
+    assert.equal(source.name, player.name);
+    assert.equal(source.verifiedBirthDate, player.dateOfBirth);
+    assert.equal(source.localPath, player.photoUrl);
+    assert.equal(new URL(source.filePage).hostname, 'commons.wikimedia.org');
+    assert.equal(new URL(source.licenseUrl).hostname, 'creativecommons.org');
+    assert.ok(source.author && source.attribution && source.modifications);
+  }
   for (const player of photos) {
     assert.equal(player.photoUrl, `photos/${player.id}.jpg`);
     assert.ok(existsSync(new URL(`../public/${player.photoUrl}`, import.meta.url)));

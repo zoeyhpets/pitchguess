@@ -33,7 +33,6 @@ test('a completed Spotlight uses the answer ID for a win, loss, and basic fallba
   const basic = completedSpotlight(submitGuess(roundFor(id), id, players), players);
   assert.equal(basic.player.name, 'Bruno Fernandes');
   assert.equal(basic.profile.biography, undefined);
-  assert.equal(basic.player.photoUrl, undefined);
   assert.equal(new URL(basic.profile.learnMore.url).hostname, 'en.wikipedia.org');
   assert.equal(completedSpotlight({answerId:'unknown', guesses:['unknown']}, players), null);
 });

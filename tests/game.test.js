@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {comparePlayers} from '../src/utils/comparison.js';
-import {dailyAnswer, dailyNumber, hintFor, phase, playerMatches, practiceAnswer, shareResult, submitGuess, utcDay} from '../src/utils/game.js';
+import {exactPlayerId, dailyAnswer, dailyNumber, hintFor, phase, playerMatches, practiceAnswer, shareResult, submitGuess, utcDay} from '../src/utils/game.js';
 import {dailyStats, emptySave, readSave, recordResult, writeSave} from '../src/utils/storage.js';
 import roster from '../src/data/players.json' with {type: 'json'};
 import meta from '../src/data/datasetMetadata.json' with {type: 'json'};
@@ -124,4 +124,38 @@ test('season roster has 30 curated answers per league and complete clue fields',
   }
   assert.deepEqual([...leagues.values()], [30, 30, 30, 30, 30]);
   for (const query of ['Rudiger', 'Pavlovic', 'Mbappe']) assert.ok(playerMatches(roster, query, []).length);
+});
+
+test('typed submission and suggestions share normalized roster names and aliases', () => {
+  for (const [name, queries] of [
+    ['Harry Kane', ['kane', ' KANE ', 'KaNe']],
+    ['Kylian Mbappé', ['mbappe', 'MBAPPE', 'Mbappé', '  kylian   MBAPPÉ ']],
+  ]) {
+    const player = roster.find(entry => entry.name === name);
+    for (const query of queries) {
+      assert.equal(exactPlayerId(roster, query), player.id);
+      assert.ok(playerMatches(roster, query, []).some(entry => entry.id === player.id));
+    }
+  }
+  assert.equal(exactPlayerId([target, {...target, id: 'duplicate'}], target.name), null);
+  assert.equal(exactPlayerId(roster, 'mbap'), null);
+});
+
+test('real surname variants return the same players and preserve ambiguous surnames', () => {
+  for (const [forms, names] of [
+    [['rudiger', 'RUDIGER', 'Rüdiger'], ['Antonio Rüdiger']],
+    [['pavlovic', 'PAVLOVIC', 'Pavlović'], ['Aleksandar Pavlović', 'Strahinja Pavlović']],
+    [['mbappe', 'MBAPPE', 'Mbappé'], ['Kylian Mbappé', 'Ethan Mbappé']],
+  ]) {
+    const expected = playerMatches(roster, forms[0], []).map(player => player.name);
+    for (const name of names) assert.ok(expected.includes(name));
+    for (const form of forms) assert.deepEqual(playerMatches(roster, form, []).map(player => player.name), expected);
+  }
+  assert.equal(exactPlayerId(roster, 'PAVLOVIC'), null);
+});
+
+test('league can match while club differs', () => {
+  const clues = comparePlayers({...target, club: 'Another club'}, target, day);
+  assert.equal(clues.league.status, 'exact');
+  assert.equal(clues.club.status, 'miss');
 });

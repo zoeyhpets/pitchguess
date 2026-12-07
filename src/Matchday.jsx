@@ -39,13 +39,28 @@ const fields = ['Player', 'Nation', 'League', 'Club', 'Position', 'Age', 'Number
 const marks = {exact: '✓', close: '≈', miss: '×'};
 const labels = {exact: 'Exact', close: 'Close', miss: 'Different'};
 export function GuessGrid({guesses, clues, ongoing, candidateCount, showDeduction, toggleDeduction}) {
+  const rules = useRef(null);
   return <section className="tactical-log" aria-labelledby="guess-log">
     <div className="guess-log-heading">
       <h2 id="guess-log"><small>Match analysis</small> Guess history</h2>
       <ul id="legend" aria-label="Clue legend">
         <li className="exact">✓ Exact</li><li className="close">≈ Close</li><li className="miss">× Different</li>
         <li>↑ Target higher</li><li>↓ Target lower</li>
+        <li><button className="rules-trigger" type="button" aria-label="Explain match clues" aria-haspopup="dialog"
+          onClick={() => rules.current.showModal()}>?</button></li>
       </ul>
+      <dialog ref={rules} className="rules-dialog" aria-labelledby="rules-title">
+        <h3 id="rules-title">Reading match clues</h3>
+        <p>You have eight attempts. Green means exact, yellow means close, and gray means different.</p>
+        <ul>
+          <li><strong>Nation</strong> is close for different sporting nationalities on the same continent.</li>
+          <li><strong>League and club</strong> are scored separately. Each is either an exact match or different.</li>
+          <li><strong>Position</strong> is close for different roles in the same group: goalkeeper, defender, midfielder or forward.</li>
+          <li><strong>Age and shirt number</strong> are close when they differ by one or two, and different beyond two. ↑ means the target is higher; ↓ means lower.</li>
+        </ul>
+        <p>After three incorrect guesses, you can reveal one hint if a clue is available. It costs no attempt.</p>
+        <form method="dialog"><button>Close rules</button></form>
+      </dialog>
     </div>
     {ongoing && guesses.length > 0 && <div className="scoreboard-deduction">
       <DeductionSummary count={candidateCount} visible={showDeduction}/>
@@ -78,6 +93,9 @@ export function GuessGrid({guesses, clues, ongoing, candidateCount, showDeductio
             </td>;
           })}
         </tr>)}</tbody>
+        {guesses.length === 0 && <tfoot><tr><td colSpan={fields.length} className="history-empty">
+          <span>Submit your first guess above to reveal match clues.</span>
+        </td></tr></tfoot>}
       </table>
     </div>
   </section>;

@@ -53,6 +53,15 @@ export const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '')
   .replace(/ł/g, 'l').replace(/ø/g, 'o').replace(/ß/g, 'ss')
   .replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
+const searchNames = player => [player.name, ...player.aliases].map(normalize);
+
+export function exactPlayerId(players, query) {
+  const key = normalize(query);
+  if (!key) return null;
+  const matches = players.filter(player => searchNames(player).includes(key));
+  return matches.length === 1 ? matches[0].id : null;
+}
+
 export function playerMatches(players, query, alreadyGuessed) {
   const key = normalize(query);
   if (!key) return [];
@@ -61,7 +70,7 @@ export function playerMatches(players, query, alreadyGuessed) {
   const ranked = [];
   for (const player of players) {
     if (guessed.has(player.id)) continue;
-    const names = [player.name, ...player.aliases].map(normalize);
+    const names = searchNames(player);
     if (names.includes(key)) ranked.push({player, rank: 0});
     else if (names.some(name => name.split(' ').some(word => word.startsWith(key)))) ranked.push({player, rank: 1});
     else if (names.some(name => terms.every(term => name.includes(term)))) ranked.push({player, rank: 2});

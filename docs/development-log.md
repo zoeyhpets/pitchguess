@@ -96,3 +96,25 @@ All 18 tests, lint, and the production build passed. Chrome checked navigation i
 ### Stage 3 — Share Results legend
 
 Daily and Unlimited share text now follows the emoji grid with a numbered attribute key and a feedback-color key. The formatter reads each clue by its Guess Log column key. Exact-output tests cover a Daily win and an Unlimited loss, including shuffled clue keys, line breaks, mode identifiers, and spoiler-free content. All 19 tests passed. ESLint and the Vite production build passed.
+
+### Final product polish and functional QA
+
+Revised the practice invitation, set the requested home league-strip order, and muted the gameplay München footer mark. The existing masthead already brands both screens. Different now uses the same dark gray and light text in the key and cells. Guess history shows guidance before the first valid attempt. Hint progress uses the active round’s valid guesses and existing threshold. A native rules dialog beside the legend explains the six actual comparisons, arrows, attempt limit, and hint behavior.
+
+The local autocomplete fix addresses blur dismissing options before click and direct submission previously requiring a selected ID even for an exact normalized name or alias. Unit coverage now checks real Rüdiger, Pavlović and Mbappé variants, including both Pavlović players, plus independent league and club results. All 22 unit tests, lint and the production build passed.
+
+Local Chrome checked desktop mouse and emulated touch at 320px and 390px, forced blur during a tap, scrolling, and exactly one guess after submission. The full-game smoke suite initially inherited a prior test’s saved Daily guess; it passed with a fresh browser profile. Checks included Daily restore, hint progress, rules dismissal and focus return, practice wins and losses, empty history, result and row animation styles, clipboard success and fallback, and result profile hrefs. All 18 portraits decoded with zero failed resource requests or console errors. A sampled stored Wikipedia URL (Bruno Fernandes) returned HTTP 200. Physical phones and their software keyboards were not tested.
+
+### Local portrait expansion
+
+Checked the 132 uncovered answer IDs and 60 additional guess-only IDs against Wikidata. The selection required the roster birth date and an association-football occupation on the entity, player evidence on the Commons file, a named author, and an accepted license and license URL. Checked categories for additional named photos when the first pass was insufficient. Resized and JPEG-reencoded selected images proportionally and reviewed contact sheets. Some sources are match-action photos. The per-player audit distinguishes rejected or unresolved records from players outside the secondary batch.
+
+Added 117 curated and 22 guess-only portraits. Curated coverage rose from 18/150 to 135/150; full-roster coverage rose from 18/2,548 to 157/2,548. Portrait JPEGs total 5,895,433 bytes. Original photo files, original credits, and all non-photo roster fields were compared with the committed versions. All 22 tests, lint, and production build passed. Chrome decoded all 157 files at 1280px, 390px and 320px under /pitchguess/. Aaron Hickey appeared in autocomplete and the guess row; Ademola Lookman remained concealed as a candidate and appeared on the completed result card. Missing-player fallback and mouse/touch-emulated selection checks passed.
+
+### Portrait visibility follow-up
+
+Read the roster referenced by the public JavaScript bundle and found 18 photo mappings. In a fresh public Unlimited round, David Raum's result used the bundled silhouette, while submitted Jude Bellingham and Harry Kane rows loaded their mapped JPEGs. The reported silhouettes for those two guess rows could not be reproduced. The 157-photo expansion had only been integrated locally.
+
+Added Adam Wharton (Q113488911) from a separately named Commons crop by Chensiyuan under CC BY-SA 4.0. The earlier batch omitted him because its P18 filename/description check was inconclusive. Local coverage is now 158/2,548, including 135/150 answers. Updated the roster mapping, credits, source manifest, coverage audit and README.
+
+Chrome checked actual rendered image sources and dimensions at the local Pages path. At desktop width, Raum was concealed in autocomplete and revealed on a win. Bellingham, Kane and Wharton had JPEGs in guess history. At 390px, Schlotterbeck had a portrait after eight misses, Cole Palmer used the fallback on a completed round, and Daily guess history loaded Kane. An initial test selected a different practice answer because the previous answer is excluded on replay; the check was rerun with independent rounds. All 22 tests, lint and the production build passed.

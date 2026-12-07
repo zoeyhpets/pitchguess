@@ -41,7 +41,8 @@ main { max-width: 64rem; }
 .search input { width: 100%; }
 #suggestions {
   position: absolute;
-  z-index: 2;
+  z-index: 5;
+  overscroll-behavior: contain;
   inset: 100% 0 auto;
   margin: .2rem 0 0;
   padding: 0;
@@ -52,7 +53,7 @@ main { max-width: 64rem; }
   list-style: none;
 }
 
-#suggestions li { padding: .45rem .7rem; cursor: pointer; }
+#suggestions button { width: 100%; min-height: 44px; padding: .45rem .7rem; border: 0; background: transparent; color: inherit; text-align: start; }
 #suggestions li + li { border-top: 1px solid #d5dcd4; }
 #suggestions li:hover,
 #suggestions [aria-selected="true"] { background: #d9e9d9; }
@@ -267,8 +268,8 @@ button, input, select, textarea, #suggestions {
   border-color: #64748b; background: #1e293b; color: var(--paper);
 }
 button:hover:not(:disabled), #suggestions li:hover, #suggestions li[aria-selected=true] { background: #34445e; }
-.kickoff, #again, #guess-form button { background: var(--red); border-color: var(--red); color: white; }
-.kickoff:hover:not(:disabled), #again:hover:not(:disabled), #guess-form button:hover:not(:disabled) { background: #a20d27; }
+.kickoff, #again, #guess-form button[type="submit"] { background: var(--red); border-color: var(--red); color: white; }
+.kickoff:hover:not(:disabled), #again:hover:not(:disabled), #guess-form button[type="submit"]:hover:not(:disabled) { background: #a20d27; }
 .guess-grid th { background: #1e293b; color: var(--paper); }
 .guess-grid td { color: var(--pitch); }
 .exact { background: #97dfaf; }
@@ -305,7 +306,7 @@ button:hover:not(:disabled), #suggestions li:hover, #suggestions li[aria-selecte
 }
 .player-photo--fallback { object-fit: contain; object-position: center bottom; }
 .player-photo--thumbnail.player-photo--fallback { background: radial-gradient(ellipse at top, #526079, #263551); }
-#suggestions li, .guess-player { display: flex; align-items: center; gap: .55rem; }
+#suggestions button, .guess-player { display: flex; align-items: center; gap: .55rem; }
 .guess-player { min-inline-size: 8rem; line-height: 1.25; }
 .result-art {
   position: relative;
@@ -352,7 +353,16 @@ button:hover:not(:disabled), #suggestions li:hover, #suggestions li[aria-selecte
 }
 #legend { display: flex; flex-wrap: wrap; gap: .25rem; }
 #legend li { padding: .15rem .4rem; border-radius: .2rem; white-space: nowrap; }
-#legend li:is(.exact, .close, .miss) { color: var(--pitch); font-weight: 700; }
+#legend li:is(.exact, .close) { color: var(--pitch); font-weight: 700; }
+#legend .miss, .guess-grid td.miss { color: #e2e8f0; background: #374151; }
+#legend li:has(.rules-trigger) { padding: 0; }
+.rules-trigger { min-width: 2rem; padding: .15rem .5rem; }
+.rules-dialog { margin: auto; width: min(30rem, 92vw); max-height: 82dvh; overflow: auto; padding: 1rem; background: var(--pitch); color: var(--paper); border: 1px solid #64748b; }
+.rules-dialog::backdrop { background: #080e19bb; }
+.rules-dialog h3 { font-family: var(--matchday-font); font-size: 1.35rem; }
+.rules-dialog p, .rules-dialog li, .rules-dialog form { margin-block-start: .65rem; }
+.guess-grid tfoot .history-empty { position: static; color: #cbd5e1; background: var(--pitch); padding-block: .8rem; border: 0; }
+.history-empty span { display: block; max-width: min(32rem, 78vw); }
 .guess-grid {
   width: 100%;
   min-inline-size: 42rem;
@@ -558,7 +568,7 @@ button:hover:not(:disabled), #suggestions li:hover, #suggestions li[aria-selecte
 .programme-footer > details { grid-area: 1 / 1; min-width: 0; }
 .programme-footer > details > summary { width: fit-content; max-width: calc(100% - 9rem); }
 .programme-footer summary { cursor: pointer; padding-block: .35rem; }
-.munich-ticket { grid-area: 1 / 1; justify-self: end; align-self: start; color: #232739; background: #deceb4; border: 3px double #343445; padding: .25rem .55rem; font: bold .72rem monospace; letter-spacing: .07em; transform: rotate(-2deg); }
+.munich-ticket { grid-area: 1 / 1; justify-self: end; align-self: start; padding-block: .45rem; color: #94a3b8; font: .7rem monospace; letter-spacing: .06em; }
 @media (max-width: 40rem) {
   .matchday-ground .scoreboard-main { min-height: 0; padding: .8rem; gap: .4rem; }
   .matchday-ground .scoreboard-heading h2 { font-size: 1.65rem; }

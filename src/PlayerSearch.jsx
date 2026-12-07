@@ -1,6 +1,6 @@
-import {useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import PlayerPhoto from './PlayerPhoto.jsx';
-import {playerMatches} from './utils/game.js';
+import {exactPlayerId, playerMatches} from './utils/game.js';
 
 export default function PlayerSearch({players, guessed, concealedPortraits, disabled, submit}) {
   const [query, setQuery] = useState('');
@@ -11,13 +11,30 @@ export default function PlayerSearch({players, guessed, concealedPortraits, disa
   const input = useRef(null);
   const options = playerMatches(players, query, guessed);
   const expanded = open && options.length > 0 && !disabled;
+  const search = useRef(null);
+  useEffect(() => {
+    if (!expanded) return;
+    function dismissOutside(event) {
+      if (!search.current?.contains(event.target)) {
+        setOpen(false);
+        setActive(-1);
+      }
+    }
+    document.addEventListener('pointerdown', dismissOutside, true);
+    document.addEventListener('focusin', dismissOutside);
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside, true);
+      document.removeEventListener('focusin', dismissOutside);
+    };
+  }, [expanded]);
+
   function choose(player) {
+    input.current.focus({preventScroll: true});
     setQuery(player.name);
     setSelection(player.id);
     setOpen(false);
     setActive(-1);
     setMessage('');
-    input.current.focus();
   }
   function keys(event) {
     if (event.nativeEvent.isComposing) return;
@@ -39,7 +56,8 @@ export default function PlayerSearch({players, guessed, concealedPortraits, disa
   function send(event) {
     event.preventDefault();
     if (disabled) return;
-    if (!selection || !submit(selection)) {
+    const id = selection ?? exactPlayerId(players, query);
+    if (!id || !submit(id)) {
       setMessage('Select an available player from the suggestions.');
       return;
     }
@@ -56,12 +74,7 @@ export default function PlayerSearch({players, guessed, concealedPortraits, disa
       <p id="search-guide">Choose a player from the suggestions, then submit your guess.</p>
     </div>
     <div className="controls">
-      <div className="search" onBlur={event => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setOpen(false);
-          setActive(-1);
-        }
-      }}>
+      <div className="search" ref={search}>
         <input ref={input} id="guess" role="combobox" aria-autocomplete="list"
           aria-expanded={expanded} aria-controls="suggestions" aria-describedby="search-guide search-message"
           aria-activedescendant={expanded && active >= 0 ? 'option-' + active : undefined}
@@ -77,11 +90,11 @@ export default function PlayerSearch({players, guessed, concealedPortraits, disa
           }}/>
         <ul id="suggestions" role="listbox" aria-label="Matching players" hidden={!expanded}>
           {expanded && options.map((player, index) =>
-            <li role="option" aria-selected={active === index} id={'option-' + index} key={player.id}
-              onPointerDown={event => event.preventDefault()} onClick={() => choose(player)}>
+            <li role="presentation" key={player.id}><button type="button" tabIndex={-1} role="option" aria-selected={active === index} id={'option-' + index}
+              onMouseDown={event => event.preventDefault()} onClick={() => choose(player)}>
               <PlayerPhoto player={player} concealed={concealedPortraits.has(player.id)}/>
               <span><strong>{player.name}</strong> · {player.club} · {player.league}</span>
-            </li>)}
+            </button></li>)}
         </ul>
       </div>
       <button type="submit" disabled={disabled}>Submit guess</button>
