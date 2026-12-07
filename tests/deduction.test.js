@@ -61,7 +61,12 @@ test('local photo references resolve and uncovered players remain in the roster'
     assert.equal(source.verifiedBirthDate, player.dateOfBirth);
     assert.equal(source.localPath, player.photoUrl);
     assert.equal(new URL(source.filePage).hostname, 'commons.wikimedia.org');
-    assert.equal(new URL(source.licenseUrl).hostname, 'creativecommons.org');
+    if (source.license === 'Attribution') {
+      assert.equal(source.licenseUrl, 'https://en.mlsz.hu/imprint');
+      assert.equal(new URL(source.publisherSource).hostname, 'en.mlsz.hu');
+    } else {
+      assert.equal(new URL(source.licenseUrl).hostname, 'creativecommons.org');
+    }
     assert.ok(source.author && source.attribution && source.modifications);
   }
   for (const player of photos) {

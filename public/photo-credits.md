@@ -1,6 +1,6 @@
 # Player photo credits
 
-PitchGuess bundles every photo below as a resized JPEG for offline use. The result card may frame a narrower area of the image. Each image retains its listed Creative Commons license. The source link leads to the original file and its attribution terms. Preserve creator credit and the license link, and disclose modifications when reusing these files. Adaptations of CC BY-SA photos must use the same or a compatible license.
+PitchGuess bundles every photo below as a resized JPEG for offline use. The result card may frame a narrower area of the image. Each image retains its listed license, permission or public-domain designation. The source link leads to the original file and its attribution terms. Preserve creator credit and the license link, and disclose modifications when reusing these files. Adaptations of CC BY-SA photos must use the same or a compatible license.
 
 | Player | Creator and original file | License |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ The adapted 2026/27 roster credits OpenFootballBase, Wikipedia and Wikidata cont
 
 ## Additional Commons portraits
 
-Locally resized and JPEG-reencoded, preserving the source aspect ratio. The interface may frame the image. Each derivative retains the linked source license. See [structured sources](portrait-sources.json) for original download URLs and identity evidence.
+Locally resized and JPEG-reencoded. Selected photos have a face-focused crop, as recorded in the structured sources. The interface may frame the image. Each derivative retains the linked source license. See [structured sources](portrait-sources.json) for original download URLs and identity evidence.
 
 | Player | Original Commons file and attribution | License |
 | --- | --- | --- |
@@ -74,7 +74,7 @@ Locally resized and JPEG-reencoded, preserving the source aspect ratio. The inte
 | Giovanni Di Lorenzo | [MichaelEmilio](<https://commons.wikimedia.org/wiki/File:Norway_Italy_-_June_2025_A_20_-_Giovanni_Di_Lorenzo.jpg>) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 | Gleison Bremer | [Bryan Berlin / WikiPortraits](<https://commons.wikimedia.org/wiki/File:Bremer_Brazil_V_Morocco_13_June_2026-143_(cropped).jpg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | Gonçalo Ramos | [Bryan Berlin](<https://commons.wikimedia.org/wiki/File:Gon%C3%A7alo_Ramos_USMNT_v_Portugal_Mar_31_2026-32_(cropped).jpg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| Hakan Çalhanoğlu | [Steindy ( talk ) 10:15, 11 April 2016 (UTC)](<https://commons.wikimedia.org/wiki/File:AUT_vs._TUR_2016-03-29_(342).jpg>) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| Hakan Çalhanoğlu | [Erjonallaraj](<https://commons.wikimedia.org/wiki/File:Edison_Ndreca_Inter_(cropped_Hakan_%C3%87alhano%C4%9Flu).jpg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | Harry Maguire | [UK Prime Minister](<https://commons.wikimedia.org/wiki/File:Harry_Maguire_2023_(cropped).jpg>) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
 | Henrikh Mkhitaryan | [Дмитрий Голубович](<https://commons.wikimedia.org/wiki/File:Henrikh_Mkhitaryan_2017.jpg>) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | Iñaki Williams | [Bryan Berlin / WikiPortraits](<https://commons.wikimedia.org/wiki/File:Inaki_Williams_England_v_Ghana_23_June_2026-154.jpg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
@@ -125,7 +125,7 @@ Locally resized and JPEG-reencoded, preserving the source aspect ratio. The inte
 | Rodrygo | [Junta de Andalucía](<https://commons.wikimedia.org/wiki/File:Rodrygo_2023_(cropped).jpg>) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | Rúben Dias | [Bryan Berlin](<https://commons.wikimedia.org/wiki/File:Ruben_Dias_Croatia_v_Portugal_2_July_2026-228_(cropped).jpg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | Scott McTominay | [Bryan Berlin](<https://commons.wikimedia.org/wiki/File:Scott_McTominay_Scotland_v_Bolivia_6_June_2026-41.jpg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| Serhou Guirassy | [Jeollo von VfB-exklusiv.de](<https://commons.wikimedia.org/wiki/File:Serhou_guirassy.jpg>) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| Serhou Guirassy | [Fédération Guinéenne Football](<https://commons.wikimedia.org/wiki/File:0K8A7282.jpg>) · [Publisher source](<https://flickr.com/photos/196250323@N06/54769118244>) | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Takefusa Kubo | [Ali Mohammed Mahdi](<https://commons.wikimedia.org/wiki/File:Takefusa_Kubo.jpg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | Thibaut Courtois | [Bryan Berlin](<https://commons.wikimedia.org/wiki/File:Thibaut_Courtois_Belgium_v_USA_6_July_2026-076_(cropped).jpg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | Thorgan Hazard | [Кирилл Венедиктов](<https://commons.wikimedia.org/wiki/File:Januzaj_and_Hazard_(cropped)_2_(cropped).jpg>) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
@@ -163,7 +163,7 @@ Locally resized and JPEG-reencoded, preserving the source aspect ratio. The inte
 | Ansu Fati | [ТОВ "Динамоманія" (Olga Shcherbytska)](<https://commons.wikimedia.org/wiki/File:Ansu_Fati_%E2%80%94_Dinamo_vs_Barcelona_0-1_(cropped).jpg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | Corentin Tolisso | [Rufus46](<https://commons.wikimedia.org/wiki/File:Corentin_Tolisso_Training_2018-05-08_FC_Bayern_Muenchen-1_(cropped).jpg>) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | Fikayo Tomori | [@cfcunofficial (Chelsea Debs) London from London, UK](<https://commons.wikimedia.org/wiki/File:FikayoTomori.jpg>) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
-| Frenkie de Jong | [Richard Mulder](<https://commons.wikimedia.org/wiki/File:Frenkie_de_Jong_(2019).jpg>) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| Frenkie de Jong | [AMIRI](<https://commons.wikimedia.org/wiki/File:Frenkie_De_Jong_(2025)_(cropped).png>) · [Publisher source](<https://www.youtube.com/watch?v=fRt7943pUB4>) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 | Gregor Kobel | [Silesia711](<https://commons.wikimedia.org/wiki/File:GregorKobel.jpg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | Jonathan Clauss | [Bigmatbasket](<https://commons.wikimedia.org/wiki/File:Jonathan_Clauss_Lens.jpg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | Khvicha Kvaratskhelia | [გიორგი კეკელიძის პირადი არქივი](<https://commons.wikimedia.org/wiki/File:Khvicha_Kvaratskhelia_cropped.jpg>) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
@@ -173,3 +173,15 @@ Locally resized and JPEG-reencoded, preserving the source aspect ratio. The inte
 | Sandro Tonali | [Werner100359](<https://commons.wikimedia.org/wiki/File:SandroTonali2022Salzburg.jpg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | Victor Boniface | [Fuguito](<https://commons.wikimedia.org/wiki/File:2026-07-21_Victor_Boniface.jpg>) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 | Adam Wharton | [Chensiyuan](<https://commons.wikimedia.org/wiki/File:1_adam_wharton_2026_(Adam_Wharton).jpg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| Cole Palmer | [Timmy96](<https://commons.wikimedia.org/wiki/File:Cole_Palmer_20042025_(1)_(cropped).jpg>) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| Virgil van Dijk | [Timmy96](<https://commons.wikimedia.org/wiki/File:Alisson_Becker_and_Virgil_van_Dijk_04012026_(1)_-_Van_Dijk_(cropped).jpg>) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| Bryan Mbeumo | [AFC Bournemouth](<https://commons.wikimedia.org/wiki/File:Bryan_Mbeumo_00-02-31.18.png>) · [Publisher source](<https://www.youtube.com/watch?v=yJCJ1ZfXv20>) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
+| Matheus Cunha | [Bryan Berlin / WikiPortraits (Bryan Berlin)](<https://commons.wikimedia.org/wiki/File:Matheus_Cunha_Brazil_V_Morocco_13_June_2026-178_(cropped).jpg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| Arda Güler | [LawEnthusiast](<https://commons.wikimedia.org/wiki/File:Arda_G%C3%BCler_2025_(cropped).jpg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| Kenan Yıldız | [mlsz.hu – Hungarian Football Federation (Original: mlsz.hu – the official website of the Hungarian Football Federation / Derivative work: Danyele)](<https://commons.wikimedia.org/wiki/File:Kenan_Y%C4%B1ld%C4%B1z_in_the_international_match_(March_2025)_(cropped).jpg>) · [Publisher source](<https://en.mlsz.hu/hir/nations-league-hungary-hopes-hang-in-balance-after-loss-in-turkey>) | [Attribution](https://en.mlsz.hu/imprint) |
+| Alessandro Bastoni | [MichaelEmilio](<https://commons.wikimedia.org/wiki/File:Norway_Italy_-_June_2025_A_36_(cropped).jpg>) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| Paulo Dybala | [Werner100359 (Original: Werner100359 / Derivative work: Danyele)](<https://commons.wikimedia.org/wiki/File:FC_Salzburg_gegen_AS_Roma_(UEFA_Euroleague_play-off,_2023-02-16)_38_-_Paulo_Dybala_(cropped).jpg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| Matías Soulé | [LittleWhites (Original: LittleWhites / Derivative work: Danyele)](<https://commons.wikimedia.org/wiki/File:Soul%C3%A9_ASRoma_2025_(cropped).jpeg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| Lucas Chevalier | [Paté kroute](<https://commons.wikimedia.org/wiki/File:Lucas_Chevalier_ASSE_losc_2425.jpg>) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| Takumi Minamino | [Paté kroute](<https://commons.wikimedia.org/wiki/File:Minamino_asse_asm_2425.png>) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| Maghnes Akliouche | [Bryan Berlin / WikiPortraits (Bryan Berlin)](<https://commons.wikimedia.org/wiki/File:Maghnes_Akliouche_France_v_Senegal_16_June_2026-512.jpg>) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |

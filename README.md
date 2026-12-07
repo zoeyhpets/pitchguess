@@ -17,6 +17,6 @@ The course proposal and presentation define the rules and visual direction. See 
 
 ## Photos and deduction summary
 
-The roster supports an optional `photoUrl` with a public asset path or an HTTPS URL. The local library contains 158 credited portraits, covering 135 of the 150 curated answers. This includes the original 18 portraits. See the [per-player coverage audit](docs/portrait-audit.tsv) and [additional photo sources](public/portrait-sources.json). Other players and image load failures use the bundled silhouette. See [photo credits](public/photo-credits.md) for image sources and licenses.
+The roster supports an optional `photoUrl` with a public asset path or an HTTPS URL. The local library contains 170 credited portraits, covering 142 of the 150 curated answers. This includes the original 18 portraits. See the [per-player coverage audit](docs/portrait-audit.tsv) and [additional photo sources](public/portrait-sources.json). Other players and image load failures use the bundled silhouette. See [photo credits](public/photo-credits.md) for image sources and licenses.
 
 The deduction summary uses the curated answer pool, scoped to the selected league in Unlimited Mode. After the first guess, it shows one count using the six clue tiles and the numeric arrows. Autocomplete uses silhouettes for every player who could still be the answer. Portraits are available in suggestions once public feedback rules out a player, in guess rows, and on the completed result card.
