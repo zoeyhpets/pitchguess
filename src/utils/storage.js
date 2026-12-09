@@ -4,17 +4,30 @@ export const storageKey = 'pitchguess:v1';
 export const emptyStats = () => ({played: 0, won: 0, streak: 0, best: 0, distribution: Array(limit).fill(0)});
 export const emptySave = () => ({daily: {}, practice: emptyStats()});
 
+function validRound(round) {
+  return round && typeof round.version === 'string' &&
+    typeof round.answerId === 'string' && Array.isArray(round.guesses) &&
+    round.guesses.length <= limit && new Set(round.guesses).size === round.guesses.length &&
+    round.guesses.every(id => typeof id === 'string') &&
+    (round.hint === null || typeof round.hint === 'string') &&
+    (!round.guesses.includes(round.answerId) || round.guesses.at(-1) === round.answerId) &&
+    (round.surrendered === undefined || (round.surrendered === true &&
+      round.guesses.length < limit && !round.guesses.includes(round.answerId)));
+}
+
+export function restorePractice(round, version, answerIds, players) {
+  if (!validRound(round) || round.version !== version || !answerIds.includes(round.answerId) ||
+      !round.guesses.every(id => players.has(id))) return null;
+  const target = players.get(round.answerId);
+  return target && (round.league === 'all' || round.league === target.league) ? round : null;
+}
+
 export function readSave(storage) {
   try {
     const value = JSON.parse(storage.getItem(storageKey));
     if (!value || !value.daily || typeof value.daily !== 'object' || Array.isArray(value.daily)) return emptySave();
     const daily = Object.fromEntries(Object.entries(value.daily).filter(([key, round]) =>
-      /^\d{4}-\d{2}-\d{2}$/.test(key) && round && typeof round.version === 'string' &&
-      typeof round.answerId === 'string' && Array.isArray(round.guesses) &&
-      round.guesses.length <= limit && new Set(round.guesses).size === round.guesses.length &&
-      round.guesses.every(id => typeof id === 'string') &&
-      (round.hint === null || typeof round.hint === 'string') &&
-      (!round.guesses.includes(round.answerId) || round.guesses.at(-1) === round.answerId)));
+      /^\d{4}-\d{2}-\d{2}$/.test(key) && validRound(round)));
     const practice = value.practice;
     const validCount = n => Number.isSafeInteger(n) && n >= 0;
     const valid = practice && ['played', 'won', 'streak', 'best'].every(key => validCount(practice[key])) &&
@@ -22,7 +35,9 @@ export function readSave(storage) {
       practice.distribution.every(validCount) && practice.won <= practice.played &&
       practice.streak <= practice.best && practice.best <= practice.won &&
       practice.distribution.reduce((total, n) => total + n, 0) === practice.won;
-    return {daily, practice: valid ? practice : emptyStats()};
+    const practiceRound = value.practiceRound;
+    return {daily, practice: valid ? practice : emptyStats(),
+      ...(validRound(practiceRound) && typeof practiceRound.league === 'string' ? {practiceRound} : {})};
   } catch {
     return emptySave();
   }

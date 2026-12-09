@@ -414,10 +414,39 @@ button:hover:not(:disabled), #suggestions li:hover, #suggestions li[aria-selecte
   border: 1px solid #475569;
   border-radius: .25rem;
 }
-#guess-scroll-hint { display: none; }
-@media (max-width: 44rem) {
-  #guess-scroll-hint { display: block; margin-bottom: .35rem; color: #cbd5e1; font-size: .75rem; }
+#guess-scroll-hint {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: .35rem;
+  color: #cbd5e1;
+  font-size: .75rem;
 }
+#guess-scroll-hint span { padding-inline: .45rem; color: var(--gold); font-weight: 800; }
+
+.latest-guess { display: none; }
+@media (max-width: 44rem) {
+  .latest-guess {
+    display: block;
+    margin-block: .65rem;
+    padding: .5rem;
+    background: #182337;
+    border: 1px solid #475569;
+    border-block-start: 2px solid var(--red);
+  }
+  .latest-guess h3 { margin-bottom: .35rem; font-weight: 800; font-size: .9rem; overflow-wrap: anywhere; }
+  .latest-guess h3 small { margin-inline-end: .25rem; color: #cbd5e1; font: .85rem var(--matchday-font); text-transform: uppercase; }
+  .latest-guess dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; }
+  .latest-guess dl > div { padding: .2rem .25rem; color: var(--pitch); border-radius: .15rem; overflow-wrap: anywhere; }
+  .latest-guess dl > .miss { color: #e2e8f0; background: #374151; }
+  .latest-guess dt { font-size: .65rem; font-weight: 800; text-transform: uppercase; }
+  .latest-guess dd { margin: 0; font-size: .75rem; line-height: 1.25; }
+  .latest-guess .clue-content { display: flex; gap: .22rem; align-items: baseline; }
+  .latest-guess ul { display: flex; flex-wrap: wrap; gap: .1rem .65rem; margin-top: .35rem; color: #e2e8f0; font-size: .75rem; }
+}
+.practice-scope { margin-block-start: .6rem; color: #cbd5e1; font-size: .8rem; }
+.already-guessed { display: block; font-size: .75rem; font-weight: 750; color: var(--gold); }
+#suggestions button:disabled { opacity: .85; }
 
 #result.result-card {
   display: grid;
@@ -562,6 +591,30 @@ button:hover:not(:disabled), #suggestions li:hover, #suggestions li[aria-selecte
 .mystery-print span { position: absolute; top: .15rem; left: .4rem; font: 2rem var(--matchday-font); }
 .mystery-print img { width: 100%; height: 6rem; object-fit: contain; }
 .mystery-print b { display: block; text-align: center; background: #282535; font: .8rem/1.7 var(--matchday-font); text-transform: uppercase; letter-spacing: .08em; }
+.scouting-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 .65rem;
+  align-items: baseline;
+  margin-block-start: .35rem;
+}
+.scouting-actions .guess-panel-hint { margin-block-start: 0; }
+.give-up-trigger {
+  margin-inline-start: auto;
+  border-color: transparent;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: .8rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.give-up-dialog form { display: flex; flex-wrap: wrap; gap: .5rem; }
+.give-up-dialog .give-up-confirm {
+  background: var(--red);
+  border-color: var(--red);
+  color: white;
+}
+.give-up-dialog .give-up-confirm:hover { background: #a20d27; }
 .tactical-log { background: var(--pitch); padding-block: .65rem; border-top: 2px solid #475569; }
 .tactical-log .scoreboard-deduction { margin-bottom: .5rem; }
 .programme-footer { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: .85rem; border-top: 1px solid #475569; }

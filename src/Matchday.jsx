@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import PlayerPhoto from './PlayerPhoto.jsx';
 import {byId} from './data/roster.js';
-import {positionGroups} from './utils/comparison.js';
+import {describeNumericClue, positionGroups} from './utils/comparison.js';
 import {completedSpotlight} from './utils/spotlight.js';
 import DeductionSummary from './DeductionSummary.jsx';
 import {limit, phase, shareResult} from './utils/game.js';
@@ -35,11 +35,76 @@ export function MatchdayScoreboard({title, subtitle, guessesUsed, ongoing}) {
   </header>;
 }
 
+export function GiveUpAction({confirm}) {
+  const dialog = useRef(null);
+  return <>
+    <button className="give-up-trigger" type="button" aria-haspopup="dialog"
+      onClick={() => dialog.current.showModal()}>Give Up &amp; Reveal</button>
+    <dialog ref={dialog} className="rules-dialog give-up-dialog" aria-labelledby="give-up-title"
+      aria-describedby="give-up-description">
+      <h3 id="give-up-title">Give up this round?</h3>
+      <p id="give-up-description">Giving up reveals the mystery player and counts as a loss. You can’t undo this or continue this round.</p>
+      <form method="dialog">
+        <button>Keep playing</button>
+        <button className="give-up-confirm" type="button" onClick={() => {
+          dialog.current.close();
+          confirm();
+        }}>Give Up &amp; Reveal</button>
+      </form>
+    </dialog>
+  </>;
+}
+
 const fields = ['Player', 'Nation', 'League', 'Club', 'Position', 'Age', 'Number'];
 const marks = {exact: '✓', close: '≈', miss: '×'};
 const labels = {exact: 'Exact', close: 'Close', miss: 'Different'};
+const clueFields = ['nationality', 'league', 'club', 'position', 'age', 'shirtNumber'];
+
+function ClueValue({field, clue}) {
+  const direction = clue.direction === 1 ? 'higher' : clue.direction === -1 ? 'lower' : null;
+  return <>
+    <span className="sr-only">{labels[clue.status]}{direction ? ', target ' + direction : ''}: </span>
+    <span className="clue-content">
+      <span className="clue-mark" aria-hidden="true">{marks[clue.status]}</span>
+      <span>{field === 'shirtNumber' ? '#' + clue.value : clue.value}</span>
+      {direction && <span className="clue-arrow" aria-hidden="true">{direction === 'higher' ? '↑' : '↓'}</span>}
+    </span>
+  </>;
+}
+
+export function LatestGuess({player, clues}) {
+  return <section className="latest-guess" aria-labelledby="latest-guess-title" aria-live="polite" aria-atomic="true">
+    <h3 id="latest-guess-title"><small>Latest guess</small> {player.name}</h3>
+    <dl>{clueFields.map((field, index) => <div key={field} className={clues[field].status}>
+      <dt>{fields[index + 1]}</dt>
+      <dd><ClueValue field={field} clue={clues[field]}/></dd>
+    </div>)}</dl>
+    <ul>{['age', 'shirtNumber'].map(field => {
+      const interpretation = describeNumericClue(field, clues[field]);
+      return interpretation && <li key={field}>{interpretation}</li>;
+    })}</ul>
+  </section>;
+}
+
 export function GuessGrid({guesses, clues, ongoing, candidateCount, showDeduction, toggleDeduction}) {
   const rules = useRef(null);
+  const tableWrap = useRef(null);
+  const [scroll, setScroll] = useState({overflow: false, more: false});
+  useEffect(() => {
+    const wrap = tableWrap.current;
+    const measure = () => {
+      const overflow = wrap.scrollWidth > wrap.clientWidth + 1;
+      setScroll({overflow, more: overflow && wrap.scrollLeft + wrap.clientWidth < wrap.scrollWidth - 1});
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(wrap);
+    observer.observe(wrap.firstElementChild);
+    wrap.addEventListener('scroll', measure, {passive: true});
+    return () => {
+      observer.disconnect();
+      wrap.removeEventListener('scroll', measure);
+    };
+  }, []);
   return <section className="tactical-log" aria-labelledby="guess-log">
     <div className="guess-log-heading">
       <h2 id="guess-log"><small>Match analysis</small> Guess history</h2>
@@ -56,7 +121,7 @@ export function GuessGrid({guesses, clues, ongoing, candidateCount, showDeductio
           <li><strong>Nation</strong> is close for different sporting nationalities on the same continent.</li>
           <li><strong>League and club</strong> are scored separately. Each is either an exact match or different.</li>
           <li><strong>Position</strong> is close for different roles in the same group: goalkeeper, defender, midfielder or forward.</li>
-          <li><strong>Age and shirt number</strong> are close when they differ by one or two, and different beyond two. ↑ means the target is higher; ↓ means lower.</li>
+          <li>For <strong>age and shirt number</strong>, yellow means a difference of one or two. Arrows point toward the mystery player's value, even when the clue is gray.</li>
         </ul>
         <p>After three incorrect guesses, you can reveal one hint if a clue is available. It costs no attempt.</p>
         <form method="dialog"><button>Close rules</button></form>
@@ -70,8 +135,11 @@ export function GuessGrid({guesses, clues, ongoing, candidateCount, showDeductio
         {showDeduction ? 'Hide' : 'Show deduction progress'}
       </button>
     </div>}
-    <p id="guess-scroll-hint">Scroll to see every clue.</p>
-    <div className="table-wrap" tabIndex={0} role="region" aria-label="Scrollable guess log" aria-describedby="guess-scroll-hint">
+    {scroll.overflow && <p id="guess-scroll-hint">Swipe left to see all six clues.
+      {scroll.more && <span aria-hidden="true">→</span>}
+    </p>}
+    <div ref={tableWrap} className="table-wrap" tabIndex={0} role="region" aria-label="Scrollable guess log"
+      aria-describedby={scroll.overflow ? 'guess-scroll-hint' : undefined}>
       <table className="guess-grid" aria-describedby="legend">
         <thead><tr>{fields.map(field => <th key={field} scope="col">{field}</th>)}</tr></thead>
         <tbody>{guesses.map((id, index) => <tr key={id}>
@@ -79,22 +147,13 @@ export function GuessGrid({guesses, clues, ongoing, candidateCount, showDeductio
             <PlayerPhoto player={byId.get(id)}/>
             <span>{byId.get(id).name}</span>
           </span></th>
-          {Object.entries(clues[index]).map(([key, clue]) => {
-            const numeric = key === 'age' || key === 'shirtNumber';
-            const value = key === 'shirtNumber' ? `#${clue.value}` : clue.value;
-            const direction = clue.direction === 1 ? 'higher' : clue.direction === -1 ? 'lower' : null;
-            return <td key={key} className={`${clue.status}${numeric ? ' numeric-clue' : ''}`}>
-              <span className="sr-only">{labels[clue.status]}{direction ? `, target ${direction}` : ''}: </span>
-              <span className="clue-content">
-                <span className="clue-mark" aria-hidden="true">{marks[clue.status]}</span>
-                <span>{value}</span>
-                {direction && <span className="clue-arrow" aria-hidden="true">{direction === 'higher' ? '↑' : '↓'}</span>}
-              </span>
-            </td>;
-          })}
+          {clueFields.map(field => <td key={field}
+            className={clues[index][field].status + (field === 'age' || field === 'shirtNumber' ? ' numeric-clue' : '')}>
+            <ClueValue field={field} clue={clues[index][field]}/>
+          </td>)}
         </tr>)}</tbody>
         {guesses.length === 0 && <tfoot><tr><td colSpan={fields.length} className="history-empty">
-          <span>Submit your first guess above to reveal match clues.</span>
+          <span>{ongoing ? 'Submit your first guess above to reveal match clues.' : 'No guesses submitted.'}</span>
         </td></tr></tfoot>}
       </table>
     </div>
@@ -129,7 +188,7 @@ export function Result({round, label, clues, restart, back}) {
       <span className="result-shirt" aria-hidden="true">#{target.shirtNumber}</span>
     </div>
     <div className="result-copy">
-      <h2 id="result-title" ref={title} tabIndex={-1}>{won ? 'Player identified' : 'Full time'}</h2>
+      <h2 id="result-title" ref={title} tabIndex={-1}>{won ? 'Player identified' : status === 'surrendered' ? 'Round surrendered' : 'Full time'}</h2>
       <p className="revealed-name">{target.name}</p>
       <p id="result-detail">{target.club} <span>·</span> {target.league}</p>
       <dl className="result-facts">

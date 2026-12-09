@@ -2,6 +2,10 @@ import {useEffect, useRef, useState} from 'react';
 import PlayerPhoto from './PlayerPhoto.jsx';
 import {exactPlayerId, playerMatches} from './utils/game.js';
 
+const noMatch = 'No players found. Try a shorter name or a different spelling.';
+const duplicate = "You've already guessed this player. Try someone else.";
+const chooseSuggestion = 'Choose a player from the suggestions before submitting.';
+
 export default function PlayerSearch({players, guessed, concealedPortraits, disabled, submit}) {
   const [query, setQuery] = useState('');
   const [selection, setSelection] = useState(null);
@@ -10,6 +14,7 @@ export default function PlayerSearch({players, guessed, concealedPortraits, disa
   const [message, setMessage] = useState('');
   const input = useRef(null);
   const options = playerMatches(players, query, guessed);
+  const selectable = options.flatMap((player, index) => guessed.includes(player.id) ? [] : [index]);
   const expanded = open && options.length > 0 && !disabled;
   const search = useRef(null);
   useEffect(() => {
@@ -29,6 +34,7 @@ export default function PlayerSearch({players, guessed, concealedPortraits, disa
   }, [expanded]);
 
   function choose(player) {
+    if (guessed.includes(player.id)) return;
     input.current.focus({preventScroll: true});
     setQuery(player.name);
     setSelection(player.id);
@@ -44,8 +50,10 @@ export default function PlayerSearch({players, guessed, concealedPortraits, disa
     } else if (['ArrowDown', 'ArrowUp'].includes(event.key) && options.length) {
       event.preventDefault();
       setOpen(true);
-      const next = event.key === 'ArrowDown' ? (active + 1) % options.length :
-        active <= 0 ? options.length - 1 : active - 1;
+      if (!selectable.length) return;
+      const current = selectable.indexOf(active);
+      const next = event.key === 'ArrowDown' ? selectable[(current + 1) % selectable.length] :
+        selectable[current <= 0 ? selectable.length - 1 : current - 1];
       setActive(next);
       requestAnimationFrame(() => document.getElementById('option-' + next)?.scrollIntoView({block: 'nearest'}));
     } else if (event.key === 'Enter' && (event.repeat || (expanded && active >= 0))) {
@@ -56,9 +64,13 @@ export default function PlayerSearch({players, guessed, concealedPortraits, disa
   function send(event) {
     event.preventDefault();
     if (disabled) return;
-    const id = selection ?? exactPlayerId(players, query);
-    if (!id || !submit(id)) {
-      setMessage('Select an available player from the suggestions.');
+    const exact = exactPlayerId(players, query);
+    if (guessed.includes(selection ?? exact) || (options.length && !selectable.length)) {
+      setMessage(duplicate);
+      return;
+    }
+    if (!selection || !submit(selection)) {
+      setMessage(query.trim() && !options.length ? noMatch : chooseSuggestion);
       return;
     }
     setQuery('');
@@ -91,15 +103,17 @@ export default function PlayerSearch({players, guessed, concealedPortraits, disa
         <ul id="suggestions" role="listbox" aria-label="Matching players" hidden={!expanded}>
           {expanded && options.map((player, index) =>
             <li role="presentation" key={player.id}><button type="button" tabIndex={-1} role="option" aria-selected={active === index} id={'option-' + index}
+              disabled={guessed.includes(player.id)} aria-disabled={guessed.includes(player.id) || undefined}
               onMouseDown={event => event.preventDefault()} onClick={() => choose(player)}>
               <PlayerPhoto player={player} concealed={concealedPortraits.has(player.id)}/>
-              <span><strong>{player.name}</strong> · {player.club} · {player.league}</span>
+              <span><strong>{player.name}</strong> · {player.club} · {player.league}
+                {guessed.includes(player.id) && <small className="already-guessed">Already guessed</small>}</span>
             </button></li>)}
         </ul>
       </div>
       <button type="submit" disabled={disabled}>Submit guess</button>
     </div>
     <p id="search-message" role="status">{message ||
-      (open && query.trim() && !options.length ? 'No available player matches that name.' : '')}</p>
+      (open && query.trim() && !options.length ? noMatch : '')}</p>
   </form>;
 }

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {comparePlayers} from '../src/utils/comparison.js';
-import {exactPlayerId, dailyAnswer, dailyNumber, hintFor, phase, playerMatches, practiceAnswer, shareResult, submitGuess, utcDay} from '../src/utils/game.js';
-import {dailyStats, emptySave, readSave, recordResult, writeSave} from '../src/utils/storage.js';
+import {comparePlayers, describeNumericClue} from '../src/utils/comparison.js';
+import {exactPlayerId, dailyAnswer, dailyNumber, hintFor, phase, playerMatches, practiceAnswer, shareResult, submitGuess, surrenderRound, utcDay} from '../src/utils/game.js';
+import {dailyStats, emptySave, readSave, recordResult, restorePractice, writeSave} from '../src/utils/storage.js';
 import roster from '../src/data/players.json' with {type: 'json'};
 import meta from '../src/data/datasetMetadata.json' with {type: 'json'};
 
@@ -38,10 +38,10 @@ test('both numerical directions, all thresholds and a birthday boundary', () => 
   assert.equal(comparePlayers({...target, dateOfBirth: '2000-09-02'}, target, day).age.direction, 1);
 });
 
-test('partial, alias, accent and case search; excludes guesses', () => {
+test('partial, alias, accent and case search; retains guessed players after selectable matches', () => {
   assert.equal(playerMatches([...players.values()], 'aLeX', [])[0].id, 'a');
   assert.equal(playerMatches([...players.values()], 'exam', [])[0].id, 'a');
-  assert.deepEqual(playerMatches([...players.values()], 'alex', ['a']), []);
+  assert.equal(playerMatches([...players.values()], 'alex', ['a'])[0].id, 'a');
 });
 
 test('invalid, duplicate, eight misses, and an eighth-guess win', () => {
@@ -158,4 +158,108 @@ test('league can match while club differs', () => {
   const clues = comparePlayers({...target, club: 'Another club'}, target, day);
   assert.equal(clues.league.status, 'exact');
   assert.equal(clues.club.status, 'miss');
+});
+
+
+test('Gabriel search prefixes and normalized full name resolve to the original Arsenal ID', () => {
+  for (const query of ['Gabriel Magal', 'Gabriel Magalhaes', '  GABRIEL    Magalhães  ']) {
+    assert.equal(playerMatches(roster, query)[0].id, 'Q25175970');
+  }
+  assert.equal(exactPlayerId(roster, 'Gabriel Magalhaes'), 'Q25175970');
+  const mbappes = playerMatches(roster, 'Mbappe');
+  assert.equal(mbappes.length, 2);
+  assert.equal(playerMatches(roster, 'Mbappe', [mbappes[0].id]).at(-1).id, mbappes[0].id);
+});
+
+test('numeric interpretations use comparison thresholds, directions, exact values and boundaries', () => {
+  const feedback = (guess, answer) => comparePlayers({...target, shirtNumber: guess},
+    {...target, shirtNumber: answer}, day).shirtNumber;
+  for (const [guess, answer, expected] of [
+    [10, 12, '11–12'], [10, 8, '8–9'], [10, 14, '13 or higher'],
+    [10, 6, '7 or lower'], [10, 10, '10'], [2, 1, '1'], [98, 99, '99'],
+    [4, 1, '1'], [96, 99, '99'], [1, 1, '1'], [99, 99, '99'],
+  ]) {
+    assert.equal(describeNumericClue('shirtNumber', feedback(guess, answer)), 'Target shirt number: ' + expected);
+  }
+  assert.equal(describeNumericClue('age', comparePlayers(target, target, day).age), 'Target age: 26');
+  assert.equal(describeNumericClue('age', {value: 27, status: 'close', direction: 1}), 'Target age: 28–29');
+});
+
+test('filtered practice keeps the same curated answer, guesses and hint across serialization', () => {
+  const ids = new Map(roster.map(player => [player.id, player]));
+  const premierLeague = meta.answerIds.filter(id => ids.get(id).league === 'Premier League');
+  const crossLeague = roster.filter(p => p.league === 'La Liga').slice(0, 3);
+  const answerId = practiceAnswer(premierLeague, null, () => 0);
+  const initial = {answerId, league: 'Premier League', version: meta.version, guesses: [], hint: null};
+  let round = crossLeague.reduce((previous, player) => submitGuess(previous, player.id, ids), initial);
+  round = {...round, hint: hintFor(round, ids, meta.ageReferenceDate)};
+  assert.equal(round.hint, 'League: Premier League');
+  const save = emptySave();
+  save.daily[day] = fresh();
+  let raw;
+  const storage = {getItem: () => raw, setItem: (_, value) => {raw = value;}};
+  assert.ok(writeSave(storage, {...save, practiceRound: round}));
+  const refreshed = readSave(storage);
+  assert.deepEqual(refreshed.daily, save.daily);
+  assert.deepEqual(refreshed.practice, save.practice);
+  assert.deepEqual(restorePractice(refreshed.practiceRound, meta.version, meta.answerIds, ids), round);
+  assert.equal(ids.get(round.answerId).league, 'Premier League');
+  assert.equal(restorePractice({...round, league: 'La Liga'}, meta.version, meta.answerIds, ids), null);
+  assert.equal(restorePractice({...round, guesses: ['missing']}, meta.version, meta.answerIds, ids), null);
+  assert.equal(restorePractice({...round, guesses: null}, meta.version, meta.answerIds, ids), null);
+});
+
+
+test('surrender ends only active rounds without adding guesses or consuming a hint', () => {
+  const empty = fresh();
+  const surrenderedEmpty = surrenderRound(empty);
+  assert.equal(phase(surrenderedEmpty), 'surrendered');
+  assert.deepEqual(surrenderedEmpty.guesses, []);
+  assert.equal(phase(empty), 'playing');
+  const round = {...fresh(), guesses: ['miss-0', 'miss-1', 'miss-2'], hint: 'League: La Liga'};
+  const result = surrenderRound(round);
+  assert.deepEqual(result, {...round, surrendered: true});
+  assert.equal(submitGuess(result, 'a', players), result);
+  assert.equal(hintFor(result, players, day), null);
+  assert.equal(surrenderRound(result), result);
+  const won = submitGuess(fresh(), 'a', players);
+  const lost = {...fresh(), guesses: Array.from({length: 8}, (_, index) => 'miss-' + index)};
+  assert.equal(surrenderRound(won), won);
+  assert.equal(surrenderRound(lost), lost);
+  assert.equal(phase(lost), 'lost');
+});
+
+test('surrender persists in both modes and breaks active streaks without changing wins or best streak', () => {
+  const won = submitGuess(fresh(), 'a', players);
+  const surrendered = surrenderRound(submitGuess(fresh(), 'miss-0', players));
+  const practiceRound = {...surrendered, league: 'La Liga'};
+  const prior = recordResult(emptySave().practice, won);
+  const stats = recordResult(prior, practiceRound);
+  const expected = {...prior, played: 2, streak: 0};
+  assert.deepEqual(stats, expected);
+  let raw;
+  const storage = {getItem: () => raw, setItem: (_, value) => {raw = value;}};
+  writeSave(storage, {daily: {'2026-08-31': won, [day]: surrendered}, practice: stats, practiceRound});
+  const restored = readSave(storage);
+  assert.equal(phase(restored.daily['2026-08-31']), 'won');
+  assert.equal(phase(restored.daily[day]), 'surrendered');
+  assert.equal(phase(restorePractice(restored.practiceRound, 'test-v1', ['a'], players)), 'surrendered');
+  assert.deepEqual(restored.daily[day], surrendered);
+  assert.deepEqual(restored.practiceRound, practiceRound);
+  assert.deepEqual(restored.practice, expected);
+  assert.deepEqual(dailyStats(restored.daily, day), expected);
+  assert.equal(restorePractice({...practiceRound, guesses: ['a']}, 'test-v1', ['a'], players), null);
+});
+
+test('surrender sharing shows the real guess count and only submitted emoji rows', () => {
+  const clue = comparePlayers(players.get('miss-0'), target, day);
+  const shared = shareResult('Daily #003', 'surrendered', [clue]);
+  const rows = shared.split('\n').filter(line => /^[🟩🟨⬛]+$/u.test(line));
+  assert.match(shared, /Daily #003 — 1\/8 · Gave up/);
+  assert.deepEqual(rows, ['🟩⬛🟩🟩🟩🟩']);
+  assert.ok(!shared.includes(target.name));
+  const empty = shareResult('Unlimited practice', 'surrendered', []);
+  assert.match(empty, /0\/8 · Gave up/);
+  assert.equal(empty.split('\n').filter(line => /^[🟩🟨⬛]+$/u.test(line)).length, 0);
+  assert.match(empty, /1 Nation · 2 League · 3 Club/);
 });

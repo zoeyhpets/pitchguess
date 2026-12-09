@@ -3,24 +3,26 @@ import metadata from './data/datasetMetadata.json';
 import {byId} from './data/roster.js';
 import {comparePlayers} from './utils/comparison.js';
 import {dailyAnswer, dailyNumber, hintFor, phase, practiceAnswer, utcDay} from './utils/game.js';
-import {readSave, recordResult, storageKey, writeSave} from './utils/storage.js';
+import {readSave, recordResult, restorePractice, storageKey, writeSave} from './utils/storage.js';
 
 const storage = {
   getItem: key => window.localStorage.getItem(key),
   setItem: (key, value) => window.localStorage.setItem(key, value),
 };
+const eligible = metadata.answerIds;
+const restore = save => restorePractice(save.practiceRound, metadata.version, eligible, byId);
+const poolFor = league => eligible.filter(id => league === 'all' || byId.get(id).league === league);
 const newRound = answerId => ({answerId, version: metadata.version, guesses: [], hint: null});
 
 export function useGame() {
   const [mode, setMode] = useState(null);
-  const [league, setLeague] = useState('all');
   const [day, setDay] = useState(utcDay);
   const [save, setSave] = useState(() => readSave(storage));
-  const [practice, setPractice] = useState(null);
+  const practice = restore(save);
+  const [league, setLeague] = useState(() => practice?.league ?? 'all');
   const [practiceNumber, setPracticeNumber] = useState(0);
   const [storageWarning, setStorageWarning] = useState(false);
   const latest = useRef(save);
-  const practiceRef = useRef(null);
 
   useEffect(() => {
     const tick = () => setDay(utcDay());
@@ -35,8 +37,8 @@ export function useGame() {
     return () => {clearInterval(timer); window.removeEventListener('storage', sync);};
   }, []);
 
-  const eligible = metadata.answerIds;
-  const practiced = eligible.filter(id => league === 'all' || byId.get(id).league === league);
+  const practiceLeague = practice?.league ?? league;
+  const practiced = poolFor(practiceLeague);
   const dailyId = dailyAnswer(day, metadata.version, eligible);
   function dailyRound(store, date, answerId) {
     const stored = store.daily[date];
@@ -53,45 +55,50 @@ export function useGame() {
     setSave(next);
     setStorageWarning(!writeSave(storage, next));
   }
-  function startPractice() {
-    const id = practiceAnswer(practiced, practiceRef.current?.answerId);
+  const currentSave = () => storageWarning ? latest.current : readSave(storage);
+  function startPractice(selectedLeague = practiceLeague) {
+    const base = currentSave();
+    const id = practiceAnswer(poolFor(selectedLeague), restore(base)?.answerId);
     if (!id) return;
-    practiceRef.current = {...newRound(id), league};
-    setPractice(practiceRef.current);
+    persist({...base, practiceRound: {...newRound(id), league: selectedLeague}});
+    setLeague(selectedLeague);
     setPracticeNumber(n => n + 1);
     setMode('practice');
   }
+  function resumePractice() {
+    if (!practice) return;
+    setLeague(practice.league);
+    setMode('practice');
+  }
   function enterPractice() {
-    const previous = practiceRef.current;
-    if (previous && phase(previous) === 'playing' && previous.guesses.length) {
-      if (previous.league === league) {
-        setMode('practice');
-        return;
-      }
+    if (practice) resumePractice();
+    else startPractice(league);
+  }
+  function choosePractice() {
+    if (practice && phase(practice) === 'playing') {
+      if (practice.league === league) return resumePractice();
       if (!window.confirm('Start practice in a different league? Your unfinished practice round will be replaced.')) return;
     }
-    startPractice();
+    startPractice(league);
   }
   function changeRound(update) {
     if (mode === 'daily' && utcDay() !== day) {
       setDay(utcDay());
       return false;
     }
-    const base = storageWarning ? latest.current : readSave(storage);
-    const current = mode === 'daily' ? dailyRound(base, day, dailyId) : practiceRef.current;
+    const base = currentSave();
+    const current = mode === 'daily' ? dailyRound(base, day, dailyId) : restore(base);
     if (!current) return false;
     const next = update(current);
     if (next === current) return false;
     if (mode === 'daily') persist({...base, daily: {...base.daily, [day]: next}});
     else {
-      practiceRef.current = next;
-      setPractice(next);
-      if (phase(next) !== 'playing') persist({...base, practice: recordResult(base.practice, next)});
+      persist({...base, practiceRound: next, practice: recordResult(base.practice, next)});
     }
     return true;
   }
   const availableHint = round && hintFor(round, byId, metadata.ageReferenceDate);
 
   return {mode, setMode, league, setLeague, day, save, practiceNumber, storageWarning,
-    eligible, practiced, dailyId, round, label, status, clues, startPractice, enterPractice, changeRound, availableHint};
+    eligible, practiced, practice, practiceLeague, dailyId, round, label, status, clues, startPractice, enterPractice, choosePractice, resumePractice, changeRound, availableHint};
 }

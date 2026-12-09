@@ -5,6 +5,25 @@ export const positionGroups = {
   FW: 'Forward', LW: 'Forward', RW: 'Forward', ST: 'Forward', CF: 'Forward'
 };
 
+const closeDistance = 2;
+
+export function describeNumericClue(field, {value, status, direction}) {
+  const shirt = field === 'shirtNumber';
+  const label = shirt ? 'Target shirt number' : 'Target age';
+  if (status === 'exact') return label + ': ' + value;
+  const minimum = 1;
+  const maximum = shirt ? 99 : Infinity;
+  const near = status === 'close' ? 1 : closeDistance + 1;
+  const far = status === 'close' ? closeDistance : Infinity;
+  const low = Math.max(minimum, value + (direction > 0 ? near : -far));
+  const high = Math.min(maximum, value + (direction > 0 ? far : -near));
+  if (low > high) return null;
+  const range = low === high ? low :
+    status === 'miss' ? direction > 0 ? low + ' or higher' : high + ' or lower' :
+      low + '–' + high;
+  return label + ': ' + range;
+}
+
 export function ageOn(dateOfBirth, referenceDate) {
   const years = Number(referenceDate.slice(0, 4)) - Number(dateOfBirth.slice(0, 4));
   return years - Number(referenceDate.slice(5) < dateOfBirth.slice(5));
@@ -16,7 +35,7 @@ export function comparePlayers(guess, target, referenceDate) {
     const delta = answer - value;
     return {
       value,
-      status: delta === 0 ? 'exact' : Math.abs(delta) <= 2 ? 'close' : 'miss',
+      status: delta === 0 ? 'exact' : Math.abs(delta) <= closeDistance ? 'close' : 'miss',
       direction: Math.sign(delta)
     };
   }

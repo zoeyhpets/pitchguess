@@ -3,20 +3,22 @@ import metadata from './data/datasetMetadata.json';
 import {byId, leagueNames} from './data/roster.js';
 import silhouette from './assets/footballer.svg';
 import PlayerSearch from './PlayerSearch.jsx';
-import {GuessGrid, MatchdayScoreboard, Result} from './Matchday.jsx';
+import {GiveUpAction, GuessGrid, LatestGuess, MatchdayScoreboard, Result} from './Matchday.jsx';
 import Statistics from './Statistics.jsx';
-import {hintFor, hintThreshold, submitGuess} from './utils/game.js';
+import {hintFor, hintThreshold, phase, submitGuess, surrenderRound} from './utils/game.js';
 import {compatibleAnswers} from './utils/deduction.js';
 import {dailyStats} from './utils/storage.js';
 import {useGame} from './useGame.js';
 
 export default function App({players}) {
   const {mode, setMode, league, setLeague, day, save, practiceNumber, storageWarning,
-    eligible, practiced, dailyId, round, label, status, clues, startPractice, enterPractice, changeRound, availableHint} = useGame();
+    eligible, practiced, practice, practiceLeague, dailyId, round, label, status, clues, startPractice, enterPractice, choosePractice, resumePractice, changeRound, availableHint} = useGame();
   const [showDeduction, setShowDeduction] = useState(true);
   const candidates = mode && round ? compatibleAnswers(mode === 'daily' ? eligible : practiced, byId,
     round.guesses, clues, metadata.ageReferenceDate, status === 'won') : [];
   const guessesUsed = round?.guesses.length ?? 0;
+  const unfinishedPractice = practice && practice.guesses.length > 0 && phase(practice) === 'playing';
+  const latestGuess = guessesUsed > 0 && <LatestGuess player={byId.get(round.guesses.at(-1))} clues={clues.at(-1)}/>;
   const concealedPortraits = new Set(candidates.map(player => player.id));
 
   return <>
@@ -48,13 +50,18 @@ export default function App({players}) {
           <h2 id="practice-entry-title">Unlimited Practice</h2>
           <p>Choose a league and play as many rounds as you like. Ideal for warming up or testing your league knowledge.</p>
           <div className="practice-league">
-            <label htmlFor="league">Practice league</label>
+            <label htmlFor="league">Mystery player's league</label>
             <select id="league" value={league} onChange={event => setLeague(event.target.value)}>
               <option value="all">All Big Five</option>
               {leagueNames.map(name => <option key={name} disabled={!eligible.some(id => byId.get(id).league === name)}>{name}</option>)}
             </select>
           </div>
-          <button onClick={enterPractice} disabled={!practiced.length}>Start Unlimited Practice</button>
+          <button onClick={choosePractice} disabled={unfinishedPractice && practice.league === league || !eligible.length}>Start Unlimited Practice</button>
+          {unfinishedPractice && <button className="resume-practice" onClick={resumePractice}>
+            Resume {practice.league === 'all' ? 'Unlimited' : practice.league} Practice
+          </button>}
+          {practice && phase(practice) === 'surrendered' &&
+            <button onClick={resumePractice}>View last practice result</button>}
         </section>
       </div></> : <>
         <nav className="matchday-rail flex flex-wrap gap-2 mb-3" aria-label="Game modes">
@@ -69,20 +76,28 @@ export default function App({players}) {
         {!round ? <p>This saved daily round belongs to an unavailable roster.</p> :
           <section id="round" aria-label={label}>
             <MatchdayScoreboard title={mode === 'daily' ? 'Daily Challenge' : 'Unlimited Practice'}
-              subtitle={mode === 'daily' ? label : league === 'all' ? 'All Big Five leagues' : league}
+              subtitle={mode === 'daily' ? label : practiceLeague === 'all' ? 'All Big Five leagues' : practiceLeague}
               guessesUsed={guessesUsed} ongoing={status === 'playing'}/>
             {status === 'playing' && <div className="scouting-layout"><section className="guess-panel" aria-label="Submit a player guess">
               <h2 className="desk-title">Scouting desk</h2>
               <PlayerSearch key={mode === 'daily' ? day : practiceNumber}
                 players={players} guessed={round.guesses} concealedPortraits={concealedPortraits}
                 submit={id => changeRound(current => submitGuess(current, id, byId))}/>
-              <div className="guess-panel-hint">
-                {round.hint ? <p role="status" className="hint">{round.hint}</p> :
-                  <button type="button" disabled={!availableHint} onClick={() => changeRound(current => {
-                    const hint = hintFor(current, byId, metadata.ageReferenceDate);
-                    return hint ? {...current, hint} : current;
-                  })}>{guessesUsed < hintThreshold ? `Hint unlocks after ${hintThreshold} incorrect guesses (${guessesUsed}/${hintThreshold})` :
-                    availableHint ? 'Reveal hint' : 'No new hint available'}</button>}
+              {latestGuess}
+              {mode === 'practice' && <p className="practice-scope">{practiceLeague === 'all'
+                ? 'The mystery player can be from any of the five leagues.'
+                : 'The mystery player is in the ' + practiceLeague + '. You can guess players from any Big Five league.'}</p>}
+              <div className="scouting-actions">
+                <div className="guess-panel-hint">
+                  {round.hint ? <p role="status" className="hint">{round.hint}</p> :
+                    <button type="button" disabled={!availableHint} onClick={() => changeRound(current => {
+                      const hint = hintFor(current, byId, metadata.ageReferenceDate);
+                      return hint ? {...current, hint} : current;
+                    })}>{guessesUsed < hintThreshold ? `Hint unlocks after ${hintThreshold} incorrect guesses (${guessesUsed}/${hintThreshold})` :
+                      availableHint ? 'Reveal hint' : 'No new hint available'}</button>}
+                </div>
+                <GiveUpAction key={mode === 'daily' ? day : practiceNumber + ':' + round.answerId}
+                  confirm={() => changeRound(current => current.answerId === round.answerId ? surrenderRound(current) : current)}/>
               </div>
             </section>
               <aside className="mystery-slot" aria-label="Mystery player card">
@@ -91,8 +106,9 @@ export default function App({players}) {
             </div>}
             {status !== 'playing' && <>
               <Result key={mode === 'daily' ? day : practiceNumber} round={round} label={label}
-                clues={clues} restart={mode === 'practice' ? startPractice : null} back={enterPractice}/>
+                clues={clues} restart={mode === 'practice' ? () => startPractice() : null} back={choosePractice}/>
             </>}
+            {status !== 'playing' && latestGuess}
             {status !== 'playing' && round.hint && <p className="hint">{round.hint}</p>}
             <GuessGrid guesses={round.guesses} clues={clues} ongoing={status === 'playing'}
               candidateCount={candidates.length} showDeduction={showDeduction}

@@ -25,7 +25,12 @@ export function practiceAnswer(ids, previous, random = Math.random) {
 
 export function phase(round) {
   if (round.guesses.includes(round.answerId)) return 'won';
+  if (round.surrendered === true) return 'surrendered';
   return round.guesses.length === limit ? 'lost' : 'playing';
+}
+
+export function surrenderRound(round) {
+  return phase(round) === 'playing' ? {...round, surrendered: true} : round;
 }
 
 export function submitGuess(round, id, players) {
@@ -53,7 +58,7 @@ export const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '')
   .replace(/ł/g, 'l').replace(/ø/g, 'o').replace(/ß/g, 'ss')
   .replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-const searchNames = player => [player.name, ...player.aliases].map(normalize);
+const searchNames = player => [player.name, ...(player.aliases ?? []), ...(player.fullName ? [player.fullName] : [])].map(normalize);
 
 export function exactPlayerId(players, query) {
   const key = normalize(query);
@@ -62,28 +67,32 @@ export function exactPlayerId(players, query) {
   return matches.length === 1 ? matches[0].id : null;
 }
 
-export function playerMatches(players, query, alreadyGuessed) {
+export function playerMatches(players, query, alreadyGuessed = []) {
   const key = normalize(query);
   if (!key) return [];
   const terms = key.split(' ');
   const guessed = new Set(alreadyGuessed);
   const ranked = [];
   for (const player of players) {
-    if (guessed.has(player.id)) continue;
     const names = searchNames(player);
     if (names.includes(key)) ranked.push({player, rank: 0});
-    else if (names.some(name => name.split(' ').some(word => word.startsWith(key)))) ranked.push({player, rank: 1});
+    else if (names.some(name => name.startsWith(key) || name.includes(' ' + key))) ranked.push({player, rank: 1});
     else if (names.some(name => terms.every(term => name.includes(term)))) ranked.push({player, rank: 2});
   }
-  return ranked.sort((a, b) => a.rank - b.rank || a.player.name.localeCompare(b.player.name))
-    .slice(0, 20).map(match => match.player);
+  ranked.sort((a, b) => a.rank - b.rank || a.player.name.localeCompare(b.player.name));
+  const matches = ranked.map(match => match.player);
+  return [...matches.filter(player => !guessed.has(player.id)).slice(0, 20),
+    ...matches.filter(player => guessed.has(player.id))];
 }
 
 export function shareResult(label, status, rows) {
   const tiles = {exact: '🟩', close: '🟨', miss: '⬛'};
   const columns = ['nationality', 'league', 'club', 'position', 'age', 'shirtNumber'];
-  return ['PITCHGUESS', label + ' — ' + (status === 'won' ? rows.length : 'X') + '/8', '',
-    ...rows.map(row => columns.map(key => tiles[row[key].status]).join('')), '',
+  const surrendered = status === 'surrendered';
+  const score = (status === 'won' || surrendered ? rows.length : 'X') + '/' + limit;
+  const grid = rows.map(row => columns.map(key => tiles[row[key].status]).join(''));
+  return ['PITCHGUESS', label + ' — ' + score + (surrendered ? ' · Gave up' : ''), '',
+    ...(grid.length ? [...grid, ''] : []),
     '1 Nation · 2 League · 3 Club',
     '4 Position · 5 Age · 6 Number', '',
     '🟩 Exact · 🟨 Close · ⬛ Different'].join('\n');
